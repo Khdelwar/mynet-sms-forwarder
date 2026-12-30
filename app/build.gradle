@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+def ksFile = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'com.mynetbd.smsforwarder'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.mynetbd.smsforwarder'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('BUILD_NUMBER') ?: '1') as Integer)
+        versionName "1.0.${System.getenv('BUILD_NUMBER') ?: '0'}"
+    }
+    signingConfigs {
+        if (ksFile) {
+            release {
+                storeFile file(ksFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'mynet'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        // Sideloaded app for one payment phone: Play Store policy checks do not apply.
+        disable 'BatteryLife', 'ExpiredTargetSdkVersion', 'OldTargetApi'
+    }
+}
+
+dependencies { testImplementation 'junit:junit:4.13.2' }
