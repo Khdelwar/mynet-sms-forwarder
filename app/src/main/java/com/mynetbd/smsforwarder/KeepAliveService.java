@@ -22,7 +22,9 @@ public class KeepAliveService extends Service {
         if (!new Prefs(c).ready()) return;
         if (running) { refresh(c); return; }
         try {
-            c.startForegroundService(new Intent(c, KeepAliveService.class));
+            Intent i = new Intent(c, KeepAliveService.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(i);
+            else c.startService(i);
         } catch (RuntimeException e) { // Android may refuse from the background; the jobs still run
             Log.w("MyNetSms", "Service not started: " + e.getClass().getSimpleName());
         }
@@ -37,14 +39,18 @@ public class KeepAliveService extends Service {
         int wait = db.count(Db.PENDING), bad = db.count(Db.FAILED);
         String text = wait + bad == 0 ? "সব পাঠানো হয়েছে" : "বাকি " + wait + " · ব্যর্থ " + bad;
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_stat)
+        Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
+        return b.setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle("MyNet SMS চলছে").setContentText(text)
                 .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true).build();
     }
 
     @Override public int onStartCommand(Intent i, int flags, int startId) {
-        getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel(CHANNEL, "চালু আছে", NotificationManager.IMPORTANCE_LOW));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getSystemService(NotificationManager.class).createNotificationChannel(
+                    new NotificationChannel(CHANNEL, "চালু আছে", NotificationManager.IMPORTANCE_LOW));
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(ID, build(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {

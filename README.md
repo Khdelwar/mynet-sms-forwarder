@@ -9,6 +9,8 @@ bKash/Nagad-এ টাকা আসার SMS ফোন থেকে ERP-তে 
 - **OTP, offer, আর টাকা পাঠানোর SMS ফোন থেকে বের হয় না।** শুধু টাকা আসার SMS যায়।
 - দুই SIM-এ দুই নম্বর আলাদা করে।
 
+Android 6.0 বা তার উপরে চলে।
+
 ## বসানো
 1. [Releases](../../releases/latest) থেকে `MyNet-SMS.apk` নামিয়ে install করুন।
 2. ERP → Payment gateways → SMS forwarder থেকে ফোনটার জন্য নতুন device token বানান।

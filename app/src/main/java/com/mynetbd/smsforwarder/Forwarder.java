@@ -178,7 +178,7 @@ final class Forwarder {
 
     static void schedulePeriodic(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
-        if (js.getPendingJob(JOB_PERIODIC) != null) return;
+        for (JobInfo j : js.getAllPendingJobs()) if (j.getId() == JOB_PERIODIC) return;
         js.schedule(new JobInfo.Builder(JOB_PERIODIC, new ComponentName(c, SendJob.class))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPeriodic(15 * 60 * 1000)
